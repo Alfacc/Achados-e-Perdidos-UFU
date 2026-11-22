@@ -2,6 +2,7 @@
 import { onMounted, ref } from "vue";
 import api from "../services/api";
 import { parseApiError } from "../utils/errors";
+import ItemCard from "../components/ItemCard.vue";
 import ItemCreateModal from "../components/ItemCreateModal.vue";
 
 const items = ref([]);
@@ -15,11 +16,6 @@ function onCreated(item) {
   items.value.unshift(item);
   createType.value = null;
   created.value = true;
-}
-
-// "2026-11-03" -> "03/11/2026" (sem passar por Date, para não sofrer com fuso horário).
-function formatDate(iso) {
-  return iso ? iso.split("-").reverse().join("/") : "";
 }
 
 async function loadItems() {
@@ -73,28 +69,8 @@ onMounted(loadItems);
     </div>
 
     <ul v-else class="list">
-      <li v-for="item in items" :key="item.id" class="card item">
-        <img v-if="item.photo" :src="item.photo" :alt="item.title" class="item-photo" loading="lazy" />
-        <div v-else class="item-photo item-photo-empty" aria-hidden="true">
-          <img src="/logo.svg" alt="" />
-        </div>
-
-        <div class="item-body">
-          <div class="item-head">
-            <strong class="item-title">{{ item.title }}</strong>
-            <span class="tags">
-              <span v-if="item.status === 'RESOLVED'" class="tag tag-resolved">Resolvido</span>
-              <span class="tag" :class="item.type === 'LOST' ? 'tag-lost' : 'tag-found'">
-                {{ item.type === "LOST" ? "Perdido" : "Encontrado" }}
-              </span>
-            </span>
-          </div>
-          <p class="item-meta muted">
-            {{ item.category_name }} · {{ item.location }} · {{ formatDate(item.date_occurred) }}
-          </p>
-          <p class="item-description">{{ item.description }}</p>
-          <p class="item-owner muted">Cadastrado por {{ item.owner_name }}</p>
-        </div>
+      <li v-for="item in items" :key="item.id">
+        <ItemCard :item="item" />
       </li>
     </ul>
 
@@ -158,74 +134,6 @@ onMounted(loadItems);
     margin-top: 8px;
 }
 
-.item {
-    display: grid;
-    grid-template-columns: 112px 1fr;
-    gap: 16px;
-    align-items: start;
-}
-
-.item-photo {
-    width: 112px;
-    height: 112px;
-    object-fit: cover;
-    border-radius: 8px;
-    background: var(--bg);
-}
-
-.item-photo-empty {
-    display: grid;
-    place-items: center;
-}
-
-.item-photo-empty img {
-    width: 44px;
-    opacity: 0.35;
-}
-
-.item-body {
-    min-width: 0;
-}
-
-.item-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 8px;
-}
-
-.item-title {
-    font-size: 17px;
-    overflow-wrap: anywhere;
-}
-
-.tags {
-    display: flex;
-    gap: 6px;
-    flex-shrink: 0;
-}
-
-.item-meta {
-    margin: 4px 0 8px;
-    font-size: 14px;
-}
-
-.item-description {
-    margin: 0 0 8px;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    overflow-wrap: anywhere;
-    white-space: pre-line;
-}
-
-.item-owner {
-    margin: 0;
-    font-size: 13px;
-}
-
 @media (max-width: 600px) {
     .page-header {
         flex-direction: column;
@@ -234,20 +142,6 @@ onMounted(loadItems);
 
     .header-actions .btn {
         flex: 1;
-    }
-
-    .item {
-        grid-template-columns: 72px 1fr;
-        gap: 12px;
-    }
-
-    .item-photo {
-        width: 72px;
-        height: 72px;
-    }
-
-    .item-head {
-        flex-direction: column;
     }
 }
 </style>
