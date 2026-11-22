@@ -52,7 +52,10 @@ onMounted(loadItems);
       <button type="button" class="notice-close" aria-label="Fechar aviso" @click="created = false">×</button>
     </p>
 
-    <p v-if="loading" class="muted">Carregando...</p>
+    <div v-if="loading" class="loading" role="status">
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="muted">Carregando objetos...</span>
+    </div>
 
     <div v-else-if="error" class="card empty">
       <p class="error">{{ error }}</p>
@@ -60,7 +63,7 @@ onMounted(loadItems);
     </div>
 
     <div v-else-if="!items.length" class="card empty">
-      <p><strong>Nenhum objeto cadastrado ainda.</strong></p>
+      <p><strong>Nenhum objeto encontrado.</strong></p>
       <p class="muted">Perdeu ou achou alguma coisa? Cadastre e ajude o objeto a voltar para o dono.</p>
       <div class="empty-actions">
         <button type="button" class="btn btn-sm" @click="createType = 'LOST'">Cadastrar objeto perdido</button>
