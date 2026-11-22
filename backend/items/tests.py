@@ -138,3 +138,12 @@ class ItemListTests(APITestCase):
         res = self.client.get("/api/items/")
         self.assertEqual(res.status_code, 200)
         self.assertEqual([i["title"] for i in res.data], ["Novo", "Antigo"])
+
+    def test_detail_says_if_logged_user_is_owner(self):
+        item = self._item("Garrafa")
+        self.assertTrue(self.client.get(f"/api/items/{item.id}/").data["is_owner"])
+        other = User.objects.create_user("bia@ufu.br", "SenhaForte#2026", name="Bia")
+        self.client.force_authenticate(other)
+        res = self.client.get(f"/api/items/{item.id}/")
+        self.assertFalse(res.data["is_owner"])
+        self.assertEqual(res.data["owner_name"], "Ana")

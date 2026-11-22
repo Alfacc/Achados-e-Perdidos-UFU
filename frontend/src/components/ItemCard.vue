@@ -26,7 +26,7 @@ defineProps({ item: { type: Object, required: true } });
         {{ item.category_name }} · {{ item.location }} · {{ formatDate(item.date_occurred) }}
       </p>
       <p class="item-description">{{ item.description }}</p>
-      <p class="item-owner muted">Cadastrado por {{ item.owner_name }}</p>
+      <p class="item-owner muted">Cadastrado por {{ item.is_owner ? "você" : item.owner_name }}</p>
     </div>
   </article>
 </template>

@@ -14,12 +14,13 @@ class CategorySerializer(serializers.ModelSerializer):
 class ItemSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name", read_only=True)
     owner_name = serializers.CharField(source="owner.name", read_only=True)
+    is_owner = serializers.SerializerMethodField()
 
     class Meta:
         model = Item
         fields = (
             "id", "type", "title", "description", "category", "category_name",
-            "location", "date_occurred", "photo", "status", "owner_name", "created_at",
+            "location", "date_occurred", "photo", "status", "owner_name", "is_owner", "created_at",
         )
         read_only_fields = ("id", "status", "owner_name", "category_name", "created_at")
         extra_kwargs = {
@@ -30,6 +31,9 @@ class ItemSerializer(serializers.ModelSerializer):
                 }
             },
         }
+
+    def get_is_owner(self, obj):
+        return obj.owner_id == self.context["request"].user.id
 
     def validate_date_occurred(self, value):
         if value > timezone.localdate():

@@ -73,7 +73,9 @@ onMounted(loadItems);
 
     <ul v-else class="list">
       <li v-for="item in items" :key="item.id">
-        <ItemCard :item="item" />
+        <RouterLink :to="{ name: 'item', params: { id: item.id } }" class="item-link">
+          <ItemCard :item="item" />
+        </RouterLink>
       </li>
     </ul>
 
@@ -124,17 +126,19 @@ onMounted(loadItems);
     cursor: pointer;
 }
 
-.empty {
-    text-align: center;
-    padding: 32px 20px;
+
+
+
+.item-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+    border-radius: 12px;
 }
 
-.empty p {
-    margin: 0 0 8px;
-}
-
-.empty .btn {
-    margin-top: 8px;
+.item-link:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
 }
 
 @media (max-width: 600px) {
