@@ -24,11 +24,13 @@ class ChatSerializer(serializers.ModelSerializer):
     )
     item_title = serializers.CharField(source="item.title", read_only=True)
     item_type = serializers.CharField(source="item.type", read_only=True)
+    item_photo = serializers.ImageField(source="item.photo", read_only=True)
     other_name = serializers.SerializerMethodField()
+    last_message = serializers.CharField(read_only=True, default=None)  # só em GET /chats/me/
 
     class Meta:
         model = Chat
-        fields = ("id", "item", "item_title", "item_type", "other_name", "updated_at")
+        fields = ("id", "item", "item_title", "item_type", "item_photo", "other_name", "last_message", "updated_at")
 
     def get_other_name(self, obj):
         is_owner = obj.owner_id == self.context["request"].user.id

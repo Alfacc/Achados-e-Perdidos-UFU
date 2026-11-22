@@ -104,3 +104,41 @@ class ChatApiTests(APITestCase):
         self.assertEqual(self.client.get(f"/api/chats/{chat_id}/messages/").status_code, 404)
         self.assertEqual(self.send(chat_id, "Intrometido", self.stranger).status_code, 404)
 
+    # --- meus chats ---
+    def test_my_chats_lists_only_participant_chats(self):
+        chat_id = self.start().data["id"]
+        self.send(chat_id, "Achei sua garrafa!", self.finder)
+        self.send(chat_id, "Onde você está?", self.owner)
+
+        for user, other in ((self.finder, "Ana"), (self.owner, "Bia")):
+            self.client.force_authenticate(user)
+            [chat] = self.client.get("/api/chats/me/").data
+            self.assertEqual(chat["other_name"], other)
+            self.assertEqual(chat["item_title"], "Garrafa azul")
+            self.assertEqual(chat["last_message"], "Onde você está?")
+
+        self.client.force_authenticate(self.stranger)
+        self.assertEqual(self.client.get("/api/chats/me/").data, [])
+
+    def test_chat_without_messages_is_not_listed(self):
+        chat_id = self.start().data["id"]
+        for user in (self.finder, self.owner):
+            self.client.force_authenticate(user)
+            self.assertEqual(self.client.get("/api/chats/me/").data, [])
+
+        self.send(chat_id, "Achei sua garrafa!", self.finder)
+        for user in (self.finder, self.owner):
+            self.client.force_authenticate(user)
+            self.assertEqual(len(self.client.get("/api/chats/me/").data), 1)
+
+    def test_my_chats_most_recent_first(self):
+        other_item = Item.objects.create(
+            type="FOUND", title="Carteira", description="Achada no RU.", category=Category.objects.first(),
+            location="RU", date_occurred="2026-11-03", owner=self.owner,
+        )
+        first = self.start().data["id"]
+        second = self.start(item=other_item).data["id"]
+        self.send(second, "Mensagem antiga", self.finder)
+        self.send(first, "Mensagem mais recente", self.finder)
+        self.client.force_authenticate(self.finder)
+        self.assertEqual([c["id"] for c in self.client.get("/api/chats/me/").data], [first, second])
