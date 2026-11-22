@@ -81,7 +81,7 @@ onBeforeUnmount(() => clearInterval(timer));
 
 <template>
   <section class="chat">
-    <RouterLink to="/" class="back">← Voltar para a lista</RouterLink>
+    <RouterLink :to="{ name: 'my-chats' }" class="back">← Conversas</RouterLink>
 
     <div v-if="loading" class="loading" role="status">
       <span class="spinner" aria-hidden="true"></span>
