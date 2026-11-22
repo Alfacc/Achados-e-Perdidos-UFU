@@ -86,12 +86,18 @@ onMounted(loadItem);
       <p class="description">{{ item.description }}</p>
 
       <div v-if="item.is_owner" class="contact">
-        <p class="muted">Este objeto foi cadastrado por você.</p>
+        <p class="muted">Este objeto foi cadastrado por você. As mensagens de quem entrar em contato aparecem em
+          <RouterLink :to="{ name: 'my-chats' }">Conversas</RouterLink>.</p>
       </div>
 
-      <div v-else-if="isLost" class="contact">
-        <p class="muted">Encontrou este objeto? Combine a devolução com {{ item.owner_name }}.</p>
-        <button type="button" class="btn" :disabled="contacting" @click="startChat">Falar com o Dono</button>
+      <div v-else class="contact">
+        <p class="muted">
+          {{ isLost ? `Encontrou este objeto? Combine a devolução com ${item.owner_name}.`
+                    : `Este objeto é seu? Fale com ${item.owner_name}, que o encontrou.` }}
+        </p>
+        <button type="button" class="btn" :disabled="contacting" @click="startChat">
+          {{ isLost ? "Falar com o Dono" : "Falar com quem achou" }}
+        </button>
         <p v-if="contactError" class="error" role="alert">{{ contactError }}</p>
       </div>
     </article>

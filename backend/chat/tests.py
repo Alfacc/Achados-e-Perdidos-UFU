@@ -142,3 +142,14 @@ class ChatApiTests(APITestCase):
         self.send(first, "Mensagem mais recente", self.finder)
         self.client.force_authenticate(self.finder)
         self.assertEqual([c["id"] for c in self.client.get("/api/chats/me/").data], [first, second])
+
+    def test_chat_about_found_item(self):
+        """SCRUM-16: quem perdeu fala com quem cadastrou o objeto encontrado."""
+        found = Item.objects.create(
+            type="FOUND", title="Carteira preta", description="Achada no RU.", category=Category.objects.first(),
+            location="RU Santa Mônica", date_occurred="2026-11-03", owner=self.finder,
+        )
+        res = self.start(user=self.owner, item=found)
+        self.assertEqual(res.status_code, 201)
+        self.assertEqual(res.data["item_type"], "FOUND")
+        self.assertEqual(res.data["other_name"], "Bia")
