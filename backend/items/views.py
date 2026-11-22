@@ -15,7 +15,8 @@ class ItemViewSet(
     mixins.RetrieveModelMixin,
     viewsets.GenericViewSet,
 ):
-    queryset = Item.objects.select_related("category", "owner")
+    # Mais recentes primeiro. Explícito aqui para a lista não depender do Meta.ordering do modelo.
+    queryset = Item.objects.select_related("category", "owner").order_by("-created_at", "-id")
     serializer_class = ItemSerializer
 
     def perform_create(self, serializer):
