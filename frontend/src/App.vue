@@ -25,6 +25,7 @@ function logout() {
         <span>Achados e Perdidos <span class="brand-accent">UFU</span></span>
       </RouterLink>
       <nav v-if="auth.isAuthenticated">
+        <RouterLink :to="{ name: 'my-chats' }" class="btn btn-ghost btn-sm">Conversas</RouterLink>
         <span class="user-name muted" :title="auth.user?.email">{{ auth.user?.name }}</span>
         <button class="btn btn-ghost btn-sm" @click="logout">Sair</button>
       </nav>
