@@ -35,7 +35,7 @@ async function startChat() {
   contacting.value = true;
   try {
     const { data } = await api.post("/chats/", { item: item.value.id });
-    router.push(`/chats/${data.id}`);
+    router.push({ name: "chat-room", params: { id: data.id } });
   } catch (e) {
     const { fields, message } = parseApiError(e);
     contactError.value = fields.item || message;

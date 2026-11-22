@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "../stores/auth";
+import ChatRoom from "../views/ChatRoom.vue";
 import HomeView from "../views/HomeView.vue";
 import ItemDetailView from "../views/ItemDetailView.vue";
 import LoginView from "../views/LoginView.vue";
@@ -10,6 +11,7 @@ const router = createRouter({
   routes: [
     { path: "/", name: "home", component: HomeView, meta: { requiresAuth: true } },
     { path: "/objetos/:id(\\d+)", name: "item", component: ItemDetailView, props: true, meta: { requiresAuth: true } },
+    { path: "/chats/:id(\\d+)", name: "chat-room", component: ChatRoom, props: true, meta: { requiresAuth: true } },
     { path: "/login", name: "login", component: LoginView, meta: { guestOnly: true } },
     { path: "/cadastro", name: "register", component: RegisterView, meta: { guestOnly: true } },
     { path: "/:pathMatch(.*)*", redirect: { name: "home" } },
