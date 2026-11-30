@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore } from "./stores/auth";
+import NotificationBell from "./components/NotificationBell.vue";
 
 const auth = useAuthStore();
 const route = useRoute();
@@ -24,7 +25,9 @@ function logout() {
         <img src="/logo.svg" alt="" class="brand-logo" />
         <span>Achados e Perdidos <span class="brand-accent">UFU</span></span>
       </RouterLink>
-      <nav v-if="auth.isAuthenticated">
+      <nav v-if="auth.isAuthenticated" class="topbar-nav">
+        <!-- SCRUM-18: sininho com a quantidade de avisos não lidos -->
+        <NotificationBell />
         <span class="user-name muted" :title="auth.user?.email">{{ auth.user?.name }}</span>
         <button class="btn btn-ghost btn-sm" @click="logout">Sair</button>
       </nav>
@@ -49,6 +52,12 @@ function logout() {
 
 .brand-accent {
     color: var(--primary);
+}
+
+.topbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 10px;
 }
 
 .user-name {

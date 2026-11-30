@@ -2,12 +2,14 @@ import { createRouter, createWebHistory } from "vue-router";
 import { useAuthStore } from "../stores/auth";
 import HomeView from "../views/HomeView.vue";
 import LoginView from "../views/LoginView.vue";
+import NotificationsView from "../views/NotificationsView.vue";
 import RegisterView from "../views/RegisterView.vue";
 
 const router = createRouter({
   history: createWebHistory(),
   routes: [
     { path: "/", name: "home", component: HomeView, meta: { requiresAuth: true } },
+    { path: "/notificacoes", name: "notifications", component: NotificationsView, meta: { requiresAuth: true } },
     { path: "/login", name: "login", component: LoginView, meta: { guestOnly: true } },
     { path: "/cadastro", name: "register", component: RegisterView, meta: { guestOnly: true } },
     { path: "/:pathMatch(.*)*", redirect: { name: "home" } },

@@ -1,8 +1,9 @@
 <script setup>
-import { onMounted, ref } from "vue";
+import { onMounted, ref, watch } from "vue";
 import api from "../services/api";
 import { parseApiError } from "../utils/errors";
 import ItemCreateModal from "../components/ItemCreateModal.vue";
+import { useNotificationsStore } from "../stores/notifications";
 
 const items = ref([]);
 const loading = ref(true);
@@ -10,11 +11,26 @@ const error = ref("");
 const createType = ref(null); // null (fechado), "LOST" ou "FOUND"
 const created = ref(false);
 
-// O objeto recém-criado entra no topo da lista na hora, sem buscar tudo de novo.
+// SCRUM-14: filtro por categoria ("" = todas)
+const categories = ref([]);
+const selectedCategory = ref("");
+
+// SCRUM-17: id do objeto sendo marcado como devolvido (desabilita o botão no envio)
+const resolvingId = ref(null);
+const actionError = ref("");
+
+// SCRUM-18: contador do sininho no cabeçalho
+const notifications = useNotificationsStore();
+
+// O objeto recém-criado entra no topo da lista na hora, sem buscar tudo de novo
+// (só se combinar com o filtro ativo).
 function onCreated(item) {
-  items.value.unshift(item);
+  if (!selectedCategory.value || String(item.category) === String(selectedCategory.value)) {
+    items.value.unshift(item);
+  }
   createType.value = null;
   created.value = true;
+  notifications.loadUnread(); // cadastrar pode gerar avisos (ex.: já existe um objeto parecido)
 }
 
 // "2026-11-03" -> "03/11/2026" (sem passar por Date, para não sofrer com fuso horário).
@@ -26,7 +42,8 @@ async function loadItems() {
   error.value = "";
   loading.value = true;
   try {
-    const { data } = await api.get("/items/");
+    const params = selectedCategory.value ? { category: selectedCategory.value } : {};
+    const { data } = await api.get("/items/", { params });
     items.value = data;
   } catch (e) {
     error.value = parseApiError(e).message;
@@ -35,7 +52,37 @@ async function loadItems() {
   }
 }
 
-onMounted(loadItems);
+async function loadCategories() {
+  try {
+    const { data } = await api.get("/categories/");
+    categories.value = data;
+  } catch {
+    // Sem categorias o filtro some, mas a lista continua funcionando.
+  }
+}
+
+async function resolveItem(item) {
+  const ok = window.confirm(`Marcar "${item.title}" como devolvido? Essa ação não pode ser desfeita.`);
+  if (!ok) return;
+  actionError.value = "";
+  resolvingId.value = item.id;
+  try {
+    const { data } = await api.post(`/items/${item.id}/resolve/`);
+    const index = items.value.findIndex((i) => i.id === item.id);
+    if (index !== -1) items.value[index] = data;
+  } catch (e) {
+    actionError.value = parseApiError(e).message;
+  } finally {
+    resolvingId.value = null;
+  }
+}
+
+watch(selectedCategory, loadItems);
+
+onMounted(() => {
+  loadItems();
+  loadCategories();
+});
 </script>
 
 <template>
@@ -56,11 +103,30 @@ onMounted(loadItems);
       <button type="button" class="notice-close" aria-label="Fechar aviso" @click="created = false">×</button>
     </p>
 
+    <div v-if="categories.length" class="filter">
+      <label for="category-filter">Categoria</label>
+      <select id="category-filter" v-model="selectedCategory">
+        <option value="">Todas as categorias</option>
+        <option v-for="c in categories" :key="c.id" :value="c.id">{{ c.name }}</option>
+      </select>
+      <button v-if="selectedCategory" type="button" class="btn btn-ghost btn-sm" @click="selectedCategory = ''">
+        Limpar filtro
+      </button>
+    </div>
+
+    <p v-if="actionError" class="error" role="alert">{{ actionError }}</p>
+
     <p v-if="loading" class="muted">Carregando...</p>
 
     <div v-else-if="error" class="card empty">
       <p class="error">{{ error }}</p>
       <button type="button" class="btn btn-ghost btn-sm" @click="loadItems">Tentar de novo</button>
+    </div>
+
+    <div v-else-if="!items.length && selectedCategory" class="card empty">
+      <p><strong>Nenhum objeto nesta categoria.</strong></p>
+      <p class="muted">Tente outra categoria ou veja todos os objetos.</p>
+      <button type="button" class="btn btn-sm" @click="selectedCategory = ''">Ver todas as categorias</button>
     </div>
 
     <div v-else-if="!items.length" class="card empty">
@@ -83,7 +149,7 @@ onMounted(loadItems);
           <div class="item-head">
             <strong class="item-title">{{ item.title }}</strong>
             <span class="tags">
-              <span v-if="item.status === 'RESOLVED'" class="tag tag-resolved">Resolvido</span>
+              <span v-if="item.status === 'RESOLVED'" class="tag tag-resolved">Devolvido</span>
               <span class="tag" :class="item.type === 'LOST' ? 'tag-lost' : 'tag-found'">
                 {{ item.type === "LOST" ? "Perdido" : "Encontrado" }}
               </span>
@@ -94,6 +160,15 @@ onMounted(loadItems);
           </p>
           <p class="item-description">{{ item.description }}</p>
           <p class="item-owner muted">Cadastrado por {{ item.owner_name }}</p>
+          <button
+            v-if="item.is_mine && item.status === 'OPEN'"
+            type="button"
+            class="btn btn-ghost btn-sm item-resolve"
+            :disabled="resolvingId === item.id"
+            @click="resolveItem(item)"
+          >
+            {{ resolvingId === item.id ? "Salvando..." : "Marcar como devolvido" }}
+          </button>
         </div>
       </li>
     </ul>
@@ -134,6 +209,27 @@ onMounted(loadItems);
 
 .empty-actions {
     justify-content: center;
+}
+
+.filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.filter label {
+    font-weight: 600;
+}
+
+.filter select {
+    min-width: 200px;
+}
+
+.tag-resolved {
+    background: #e7f6ec;
+    color: #067647;
 }
 
 .notice-close {
@@ -224,6 +320,10 @@ onMounted(loadItems);
 .item-owner {
     margin: 0;
     font-size: 13px;
+}
+
+.item-resolve {
+    margin-top: 10px;
 }
 
 @media (max-width: 600px) {

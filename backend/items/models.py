@@ -33,6 +33,8 @@ class Item(models.Model):
     date_occurred = models.DateField("data em que perdeu/encontrou")
     photo = models.ImageField(upload_to="items/%Y/%m/", blank=True, null=True)
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.OPEN)
+    # SCRUM-17: quando o objeto foi marcado como devolvido.
+    resolved_at = models.DateTimeField("devolvido em", blank=True, null=True)
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="items"
     )
@@ -43,3 +45,27 @@ class Item(models.Model):
 
     def __str__(self):
         return f"[{self.get_type_display()}] {self.title}"
+
+
+class Notification(models.Model):
+    """SCRUM-18: aviso para quem perdeu um objeto quando aparece um objeto parecido."""
+
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"
+    )
+    lost_item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="+")
+    found_item = models.ForeignKey(Item, on_delete=models.CASCADE, related_name="+")
+    read_at = models.DateTimeField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at", "-id"]
+        constraints = [
+            # Um par (perdido, encontrado) só gera um aviso.
+            models.UniqueConstraint(
+                fields=["lost_item", "found_item"], name="unique_notification_per_match"
+            )
+        ]
+
+    def __str__(self):
+        return f"Aviso para {self.user_id}: {self.lost_item_id} ~ {self.found_item_id}"
