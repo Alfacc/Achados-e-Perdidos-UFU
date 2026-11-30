@@ -21,7 +21,7 @@ Repositório, escolha das tecnologias, definição do sistema e backlog.
 ### Sprint 3
 - **SCRUM-13**: lista de objetos cadastrados na página inicial (mais recentes primeiro), com foto, categoria, local, data e quem cadastrou
 
-### Sprint 4 (25/11 a 29/11)
+### Sprint 4 
 - **SCRUM-14**: filtrar objetos por categoria
   - Seletor "Categoria" na página inicial; a API aceita `GET /api/items/?category=<id>`.
   - Mensagem própria quando a categoria escolhida não tem objetos, com atalho para ver todas.
