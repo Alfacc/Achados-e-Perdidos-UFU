@@ -36,6 +36,7 @@ class ItemSerializer(serializers.ModelSerializer):
             },
         }
 
+    # Também usado pelo Sprint 3 ("Cadastrado por você" e página de detalhes).
     def get_is_mine(self, obj):
         request = self.context.get("request")
         return bool(request and request.user.is_authenticated and obj.owner_id == request.user.id)
