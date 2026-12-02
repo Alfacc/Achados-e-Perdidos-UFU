@@ -4,6 +4,8 @@ Plataforma web para a comunidade da UFU registrar objetos perdidos e encontrados
 
 **Stack:** Vue 3 (Vite) + Django REST Framework + SQLite, com autenticação por JWT.
 
+**Relatório do projeto:** [Wiki do Achados e Perdidos UFU](https://github.com/Alfacc/Achados-e-Perdidos-UFU/wiki)
+
 ## Sprints
 
 ### Sprint 1: ajustes iniciais
