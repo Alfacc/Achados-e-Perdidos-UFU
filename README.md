@@ -16,7 +16,7 @@ Repositório, escolha das tecnologias, definição do sistema e backlog.
   - SCRUM-24: serializer e endpoint (POST) do objeto perdido
   - SCRUM-25: interface do formulário "Perdi um objeto"
   - SCRUM-26: conexão do formulário com a API via Axios e tratamento de erros
-- **Cadastrar objeto encontrado**: botão "Encontrei um objeto" na página inicial, usando o mesmo formulário (modal) do objeto perdido com `type=FOUND`
+- **Cadastrar objeto encontrado**: botão "Encontrei um objeto" na página inicial. Abre o mesmo formulário (modal) do objeto perdido, com `type=FOUND`.
 
 ### Sprint 3
 - **SCRUM-13**: ver uma lista de objetos cadastrados
@@ -39,7 +39,7 @@ As duas histórias de comunicação usam o mesmo chat: um por objeto e por pesso
 com quem cadastrou o objeto. O e-mail dos usuários continua oculto, e as mensagens novas chegam por
 consulta periódica, sem WebSocket.
 
-### Sprint 4 
+### Sprint 4
 - **SCRUM-14**: filtrar objetos por categoria
   - Seletor "Categoria" na página inicial; a API aceita `GET /api/items/?category=<id>`.
   - Mensagem própria quando a categoria escolhida não tem objetos, com atalho para ver todas.
@@ -51,9 +51,7 @@ consulta periódica, sem WebSocket.
   - Sininho no cabeçalho com a quantidade de avisos não lidos e tela **Notificações** (`/notificacoes`) com os dados do objeto encontrado.
 
 ### Backlog
-| Ticket | História |
-|---|---|
-| — | Todas as histórias do backlog foram entregues até a Sprint 4 |
+Vazio: todas as histórias foram entregues até a Sprint 4.
 
 ## Como rodar
 
@@ -62,7 +60,7 @@ Pré-requisitos: Python 3.10+ e Node.js 18+.
 ### Back-end (terminal 1)
 ```bash
 cd backend
-python3 -m venv .venv
+python3 -m venv .venv            # Windows: python -m venv .venv
 source .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
@@ -83,6 +81,9 @@ painel administrativo (`/admin/`), por isso `http://localhost:8000/` retorna 404
 
 > **Atenção:** cada comando precisa rodar na pasta certa. O `manage.py` fica em `backend/`
 > e o `package.json` em `frontend/`. Rodar na raiz do repositório dá erro de arquivo não encontrado.
+
+Depois de cada `git pull`, rode `python manage.py migrate` em `backend/` e `npm install` em `frontend/`.
+Uma sprint nova pode trazer tabelas ou pacotes novos (a Sprint 3, por exemplo, criou as tabelas do chat).
 
 ### Testes do back-end
 ```bash
@@ -174,6 +175,8 @@ frontend/src/
               Minhas conversas, sala de chat e Notificações
   components/ card de objeto, modal de cadastro (perdido ou encontrado), sininho de notificações
               e layout das telas de acesso
+  router/     rotas das telas; as que exigem login redirecionam para /login
   services/   cliente Axios com renovação automática do token
   stores/     estado de autenticação e contador de notificações (Pinia)
+  utils/      mensagens de erro da API e formatação de datas
 ```
