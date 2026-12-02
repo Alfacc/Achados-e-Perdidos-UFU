@@ -19,7 +19,25 @@ Repositório, escolha das tecnologias, definição do sistema e backlog.
 - **Cadastrar objeto encontrado**: botão "Encontrei um objeto" na página inicial, usando o mesmo formulário (modal) do objeto perdido com `type=FOUND`
 
 ### Sprint 3
-- **SCRUM-13**: lista de objetos cadastrados na página inicial (mais recentes primeiro), com foto, categoria, local, data e quem cadastrou
+- **SCRUM-13**: ver uma lista de objetos cadastrados
+  - SCRUM-31: componente `ItemCard` com foto, título, data, local e tag de perdido/encontrado
+  - SCRUM-32: lista da página inicial (`GET /api/items/`) renderizada com `ItemCard`
+  - SCRUM-33: spinner durante o carregamento e aviso "Nenhum objeto encontrado"
+  - SCRUM-34: listagem ordenada por `-created_at` (mais recentes primeiro)
+- **SCRUM-15**: comunicar-se com o dono de um objeto que encontrei
+  - SCRUM-35: tabelas `Chat` (item, dono do item e interessado) e `Message` (chat, remetente e texto)
+  - SCRUM-36: `POST /api/chats/` (cria ou recupera o chat) e `GET/POST /api/chats/<id>/messages/`
+  - SCRUM-37: página de detalhes do objeto (`/objetos/:id`) com o botão "Falar com o Dono" no objeto perdido
+  - SCRUM-38: sala de chat (`/chats/:id`) com balões de mensagem e busca de mensagens novas a cada 5 s
+- **SCRUM-16**: comunicar-se com quem achou meu objeto
+  - SCRUM-39: `GET /api/chats/me/` com os chats do usuário, dados do item e última mensagem
+  - SCRUM-40: view "Minhas conversas" (`/conversas`) com foto, nome da outra pessoa e trecho da última mensagem
+  - SCRUM-41: lista conectada ao endpoint; cada conversa abre a sala de chat
+  - SCRUM-42: botão "Falar com quem achou" no objeto encontrado
+
+As duas histórias de comunicação usam o mesmo chat: um por objeto e por pessoa interessada, sempre
+com quem cadastrou o objeto. O e-mail dos usuários continua oculto, e as mensagens novas chegam por
+consulta periódica, sem WebSocket.
 
 ### Sprint 4 
 - **SCRUM-14**: filtrar objetos por categoria
@@ -35,8 +53,7 @@ Repositório, escolha das tecnologias, definição do sistema e backlog.
 ### Backlog
 | Ticket | História |
 |---|---|
-| SCRUM-15 | Comunicar-se com o dono de um objeto que encontrei |
-| SCRUM-16 | Comunicar-se com quem achou meu objeto |
+| — | Todas as histórias do backlog foram entregues até a Sprint 4 |
 
 ## Como rodar
 
@@ -87,12 +104,17 @@ Rotas marcadas com 🔒 exigem o cabeçalho `Authorization: Bearer <access token
 | GET 🔒 | `/api/items/` | Lista de objetos (mais recentes primeiro) |
 | GET 🔒 | `/api/items/?category=<id>` | Lista filtrada por categoria (SCRUM-14) |
 | POST 🔒 | `/api/items/` | Cadastra objeto (`multipart/form-data` quando houver foto) |
-| GET 🔒 | `/api/items/<id>/` | Detalhe de um objeto |
+| GET 🔒 | `/api/items/<id>/` | Detalhe de um objeto (`is_mine` indica se é do usuário logado) |
 | POST 🔒 | `/api/items/<id>/resolve/` | Marca como devolvido, só o dono (SCRUM-17) |
 | GET 🔒 | `/api/notifications/` | Avisos do usuário logado (SCRUM-18) |
 | GET 🔒 | `/api/notifications/unread-count/` | Quantidade de avisos não lidos → `{"count": n}` |
 | POST 🔒 | `/api/notifications/<id>/read/` | Marca um aviso como lido |
 | POST 🔒 | `/api/notifications/read-all/` | Marca todos os avisos como lidos |
+| POST 🔒 | `/api/chats/` | Cria o chat sobre um objeto (`{"item": id}`) ou devolve o que já existe |
+| GET 🔒 | `/api/chats/me/` | Chats do usuário que já têm mensagem, com dados do item e a última mensagem |
+| GET 🔒 | `/api/chats/<id>/` | Detalhe de um chat (só participantes) |
+| GET 🔒 | `/api/chats/<id>/messages/` | Mensagens do chat, em ordem de envio |
+| POST 🔒 | `/api/chats/<id>/messages/` | Envia mensagem (`{"text": "..."}`) |
 
 ## Regras de validação
 
@@ -122,6 +144,12 @@ Um aviso é criado para o dono do objeto **perdido** quando ele e um objeto **en
 A verificação roda nos dois sentidos: ao cadastrar um encontrado (avisa quem perdeu) e ao cadastrar um perdido (se já existir um encontrado parecido).
 Cada par perdido/encontrado gera no máximo um aviso, e cada usuário só vê os próprios avisos.
 
+**Chat**
+- Não é possível abrir chat sobre o próprio objeto; abrir de novo o chat do mesmo objeto devolve o que já existe.
+- Só os dois participantes (dono do item e interessado) veem e escrevem no chat.
+- Mensagem com até 1000 caracteres, não vazia.
+- Chat sem mensagem não aparece em "Minhas conversas".
+
 ## Configurações
 
 **Back-end** (`backend/config/settings.py`)
@@ -139,10 +167,13 @@ backend/
   accounts/   usuário com login por e-mail, cadastro, login JWT
   items/      categorias, objetos (Item) e avisos (Notification), com as categorias iniciais criadas via migration
               matching.py: regra de "objeto parecido" que gera os avisos
+  chat/       chats sobre um objeto (Chat) e suas mensagens (Message)
   config/     settings e rotas
 frontend/src/
-  views/      Login, Cadastro, Home (lista, filtro e "marcar como devolvido") e Notificações
-  components/ modal de cadastro de objeto, sininho de notificações e layout das telas de acesso
+  views/      Login, Cadastro, Home (lista, filtro e "marcar como devolvido"), detalhes do objeto,
+              Minhas conversas, sala de chat e Notificações
+  components/ card de objeto, modal de cadastro (perdido ou encontrado), sininho de notificações
+              e layout das telas de acesso
   services/   cliente Axios com renovação automática do token
   stores/     estado de autenticação e contador de notificações (Pinia)
 ```

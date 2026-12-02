@@ -1,8 +1,10 @@
 import tempfile
+from datetime import timedelta
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import override_settings
+from django.utils import timezone
 from rest_framework.test import APITestCase
 
 from .models import Category, Item, Notification
@@ -295,3 +297,35 @@ class NotificationTests(APITestCase):
         self.assertEqual(self.client.get("/api/notifications/").data, [])
         res = self.client.post(f"/api/notifications/{notification.id}/read/")
         self.assertEqual(res.status_code, 404)
+
+
+class ItemListTests(APITestCase):
+    def setUp(self):
+        self.user = User.objects.create_user("ana@ufu.br", "SenhaForte#2026", name="Ana")
+        self.client.force_authenticate(self.user)
+
+    def _item(self, title):
+        return Item.objects.create(
+            type="LOST", title=title, description="Descrição.", category=Category.objects.first(),
+            location="Bloco 1B", date_occurred="2026-11-03", owner=self.user,
+        )
+
+    def test_list_requires_login(self):
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.get("/api/items/").status_code, 401)
+
+    def test_list_returns_newest_first(self):
+        old, new = self._item("Antigo"), self._item("Novo")
+        Item.objects.filter(pk=old.pk).update(created_at=timezone.now() - timedelta(days=1))
+        res = self.client.get("/api/items/")
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual([i["title"] for i in res.data], ["Novo", "Antigo"])
+
+    def test_detail_says_if_logged_user_is_owner(self):
+        item = self._item("Garrafa")
+        self.assertTrue(self.client.get(f"/api/items/{item.id}/").data["is_mine"])
+        other = User.objects.create_user("bia@ufu.br", "SenhaForte#2026", name="Bia")
+        self.client.force_authenticate(other)
+        res = self.client.get(f"/api/items/{item.id}/")
+        self.assertFalse(res.data["is_mine"])
+        self.assertEqual(res.data["owner_name"], "Ana")

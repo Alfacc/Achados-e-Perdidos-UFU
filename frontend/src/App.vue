@@ -26,6 +26,8 @@ function logout() {
         <span>Achados e Perdidos <span class="brand-accent">UFU</span></span>
       </RouterLink>
       <nav v-if="auth.isAuthenticated" class="topbar-nav">
+        <!-- SCRUM-16: lista de conversas do usuário -->
+        <RouterLink :to="{ name: 'my-chats' }" class="btn btn-ghost btn-sm">Conversas</RouterLink>
         <!-- SCRUM-18: sininho com a quantidade de avisos não lidos -->
         <NotificationBell />
         <span class="user-name muted" :title="auth.user?.email">{{ auth.user?.name }}</span>
